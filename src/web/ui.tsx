@@ -1,5 +1,5 @@
 import { AlertTriangle, Check, CheckCircle2, Copy, Info, X, XCircle } from "lucide-react";
-import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ApiError } from "./api";
 
 // ---------------------------------------------------------------------------
@@ -137,6 +137,8 @@ export function CopyValue({ value, display, wrap }: { value: string; display?: s
 
 export function Modal({ open, onClose, title, description, children, wide }: { open: boolean; onClose: () => void; title: string; description?: ReactNode; children: ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const descriptionId = useId();
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -148,13 +150,13 @@ export function Modal({ open, onClose, title, description, children, wide }: { o
     if (!open && dialog.open) dialog.close();
   }, [open]);
   return (
-    <dialog ref={ref} className={`modal ${wide ? "wide" : ""}`} onClose={onClose} onCancel={(event) => { event.preventDefault(); onClose(); }}>
+    <dialog ref={ref} className={`modal ${wide ? "wide" : ""}`} aria-labelledby={titleId} aria-describedby={description ? descriptionId : undefined} onClose={onClose} onCancel={(event) => { event.preventDefault(); onClose(); }}>
       {open && (
         <>
           <div className="modal-head">
             <div>
-              <h2>{title}</h2>
-              {description && <p>{description}</p>}
+              <h2 id={titleId}>{title}</h2>
+              {description && <p id={descriptionId}>{description}</p>}
             </div>
             <button type="button" className="btn ghost icon" aria-label="Close" onClick={onClose}><X /></button>
           </div>

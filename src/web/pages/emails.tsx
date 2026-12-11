@@ -71,6 +71,8 @@ function Compose({ open, onClose }: { open: boolean; onClose: () => void }) {
   const queryClient = useQueryClient();
   const domains = useQuery({ queryKey: pk("domains"), queryFn: () => api<{ data: Domain[] }>("/domains"), enabled: open });
   const senders = domains.data?.data.filter((d) => d.sending.enabled && d.sending.status === "verified") ?? [];
+  const [preferredDomain, setPreferredDomain] = useState("");
+  const selectedDomain = senders.find((domain) => domain.name === preferredDomain)?.name ?? senders[0]?.name ?? "";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -109,25 +111,26 @@ function Compose({ open, onClose }: { open: boolean; onClose: () => void }) {
         <Notice tone="warn">No verified sending domain yet. <Link to="/domains">Add and verify a domain</Link> first.</Notice>
       ) : (
         <form onSubmit={submit}>
-          <div className="grid-2">
+          <div className="compose-sender">
             <Field label="From name"><input className="input" name="name" placeholder="Acme" /></Field>
-            <Field label="From address">
-              <div className="row" style={{ gap: 6 }}>
-                <input className="input" name="local" placeholder="hello" required style={{ flex: 1 }} />
-                <span className="muted">@</span>
-                <select className="select" name="domain" style={{ flex: 1.4 }}>{senders.map((d) => <option key={d.id}>{d.name}</option>)}</select>
-              </div>
+            <Field label="From username"><input className="input" name="local" placeholder="hello" required /></Field>
+            <Field label="Sending domain">
+              <select className="select" name="domain" value={selectedDomain} onChange={(event) => setPreferredDomain(event.target.value)}>
+                {senders.map((d) => <option key={d.id} value={d.name}>{d.name}</option>)}
+              </select>
             </Field>
           </div>
+          <p className="compose-domain"><span>Sending from</span> <bdi>{selectedDomain}</bdi></p>
           <Field label="To" hint="Separate several recipients with commas."><input className="input" name="to" type="text" placeholder="someone@example.com" required /></Field>
           <Field label="Subject"><input className="input" name="subject" required /></Field>
           <Field label="Body">
             <textarea className="textarea" name="body" required placeholder="<p>Hello!</p>" />
           </Field>
-          <div className="row" style={{ marginTop: 10, gap: 16 }}>
+          <fieldset className="compose-format">
+            <legend>Body format</legend>
             <label className="check"><input type="radio" name="format" value="html" defaultChecked /><span>HTML</span></label>
             <label className="check"><input type="radio" name="format" value="text" /><span>Plain text</span></label>
-          </div>
+          </fieldset>
           {error && <div style={{ marginTop: 16 }}><Notice tone="bad">{error}</Notice></div>}
           <div className="form-actions">
             <button type="button" className="btn" onClick={onClose}>Cancel</button>

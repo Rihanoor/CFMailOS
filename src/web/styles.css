@@ -204,6 +204,19 @@ code, .mono { font-family: var(--font-mono); font-size: 0.92em; }
 .check strong { display: block; font-weight: 500; }
 .check small { display: block; color: var(--muted); font-size: 12.5px; }
 .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 22px; }
+.compose-sender { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .85fr) minmax(0, 2fr); gap: 12px; align-items: start; }
+.compose-sender .field { min-width: 0; margin: 0; }
+.compose-sender .select { min-width: 0; }
+.compose-domain { margin: 7px 0 14px; color: var(--muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.compose-domain bdi { color: var(--ink-2); font-family: var(--font-mono); }
+.compose-format { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; min-inline-size: 0; margin: 12px 0 0; padding: 0; border: 0; }
+.compose-format legend { margin-bottom: 4px; padding: 0; font-size: 13px; font-weight: 500; }
+.compose-format .check { align-items: center; min-height: 32px; margin: 0; }
+.compose-format .check input { margin: 0; }
+@media (max-width: 580px) {
+  .compose-sender { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .compose-sender .field:last-child { grid-column: 1 / -1; }
+}
 .toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
 .toolbar .input { max-width: 320px; }
 .toolbar .select { width: auto; }
@@ -323,6 +336,7 @@ pre.code .k { color: #8fb6ff; }
 .domain-card + .domain-card { margin-top: 12px; }
 .domain-card:hover { border-color: color-mix(in srgb, var(--ink) 18%, var(--line)); }
 .domain-card-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; }
+.domain-card-top > div { min-width: 0; overflow-wrap: anywhere; }
 .domain-name { font-family: var(--font-mono); font-weight: 500; font-size: 15px; }
 
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
