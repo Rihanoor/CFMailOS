@@ -5,9 +5,10 @@
  */
 import { env, SELF } from "cloudflare:test";
 import { Resend } from "resend";
+import { eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import { getDb } from "../src/worker/db/client";
-import { domains } from "../src/worker/db/schema";
+import { domains, emails } from "../src/worker/db/schema";
 
 const BASE = "http://localhost:5173";
 let cookie = "";
@@ -49,6 +50,29 @@ beforeAll(async () => {
 });
 
 describe("dashboard API", () => {
+  it("filters email dates before pagination with inclusive start and exclusive end", async () => {
+    const ids: string[] = [];
+    for (const timestamp of ["2025-01-01T05:59:59.999Z", "2025-01-01T06:00:00.000Z", "2025-01-02T05:59:59.999Z", "2025-01-02T06:00:00.000Z"]) {
+      const result = await resend.emails.send({ from: "hello@send.example.com", to: "test@example.com", subject: "Date scope fixture", text: "Example" });
+      expect(result.error).toBeNull();
+      const id = result.data!.id;
+      ids.push(id);
+      await getDb(env).update(emails).set({ createdAt: new Date(timestamp) }).where(eq(emails.id, id));
+    }
+    type Result = { data: { id: string }[]; hasMore: boolean };
+    const params = new URLSearchParams({ q: "Date scope fixture", startAt: "2025-01-01T06:00:00.000Z", endBefore: "2025-01-02T06:00:00.000Z", limit: "1" });
+    const first = await dashboard<Result>(`/emails?${params}`);
+    expect(first.status).toBe(200);
+    expect(first.body.data.map((email) => email.id)).toEqual([ids[2]]);
+    expect(first.body.hasMore).toBe(true);
+    params.set("after", first.body.data[0]!.id);
+    const second = await dashboard<Result>(`/emails?${params}`);
+    expect(second.body.data.map((email) => email.id)).toEqual([ids[1]]);
+    expect(second.body.hasMore).toBe(false);
+    expect((await dashboard("/emails?startAt=not-a-date")).status).toBe(422);
+    params.set("endBefore", params.get("startAt")!);
+    expect((await dashboard(`/emails?${params}`)).status).toBe(422);
+  });
   it("rejects state-changing requests without the CSRF header", async () => {
     const response = await SELF.fetch(`${BASE}/app-api/auth/logout`, { method: "POST", headers: { cookie } });
     expect(response.status).toBe(403);

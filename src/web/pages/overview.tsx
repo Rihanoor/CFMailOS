@@ -3,7 +3,7 @@ import { ArrowRight, Check, Globe, KeyRound, Send } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import { api, type Domain, type EmailSummary } from "../api";
 import { pk, useCan, useSession } from "../app";
-import { ErrorNotice, Loading, PageHead, Panel, Status, timeAgo, Trail } from "../ui";
+import { ErrorNotice, Loading, PageHead, Panel, Status, timeAgo } from "../ui";
 
 interface Overview {
   statuses: Record<string, number>;
@@ -51,7 +51,7 @@ export function OverviewPage() {
               {data.recent.map((email) => (
                 <tr key={email.id} className="clickable" onClick={() => navigate(`/emails/${email.id}`)}>
                   <td><div className="cell-main">{email.to.join(", ")}</div><div className="cell-sub">{email.subject}</div></td>
-                  <td><Trail event={email.lastEvent} /></td>
+                  <td><Status value={email.lastEvent} compact /></td>
                   <td className="when num">{timeAgo(email.createdAt)}</td>
                 </tr>
               ))}

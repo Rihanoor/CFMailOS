@@ -4,7 +4,8 @@ import { useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { api, projectUrl, type Domain, type EmailDetail, type EmailSummary, type Page } from "../api";
 import { Gated, pk } from "../app";
-import { bytes, dateTime, Empty, ErrorNotice, errorMessage, Field, Loading, Modal, Notice, PageHead, Panel, statusLabel, timeAgo, Trail, useToast } from "../ui";
+import { EmailDateFilter, emailDateParams, type EmailDateRange } from "../email-date-filter";
+import { bytes, dateTime, Empty, ErrorNotice, errorMessage, Field, Loading, Modal, Notice, PageHead, Panel, Status, statusLabel, timeAgo, Trail, useToast } from "../ui";
 
 const STATUSES = ["queued", "sent", "delivered", "delivery_delayed", "opened", "clicked", "bounced", "complained", "failed", "suppressed"];
 
@@ -24,14 +25,16 @@ export function EmailsPage() {
   const navigate = useNavigate();
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
+  const [dateRange, setDateRange] = useState<EmailDateRange | null>(null);
   const [composing, setComposing] = useState(false);
-  const list = useInfiniteList<EmailSummary>(pk("emails"), "/emails", { q, status });
+  const list = useInfiniteList<EmailSummary>(pk("emails"), "/emails", { q, status, ...emailDateParams(dateRange) });
   const rows = list.data?.pages.flatMap((p) => p.data) ?? [];
 
   return (
     <div className="page">
       <PageHead title="Emails" description="Everything this project has sent, with its delivery status." actions={<Gated roles={["owner", "admin", "developer"]}><button className="btn primary" onClick={() => setComposing(true)}><Send />Send email</button></Gated>} />
       <div className="toolbar">
+        <EmailDateFilter value={dateRange} onChange={setDateRange} />
         <div className="search"><Search aria-hidden /><input className="input" placeholder="Search recipient, subject or ID" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search emails" /></div>
         <select className="select" value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status">
           <option value="">All statuses</option>
@@ -40,17 +43,18 @@ export function EmailsPage() {
       </div>
       <section className="panel">
         {list.isPending ? <Loading /> : list.error ? <div className="panel-body"><ErrorNotice error={list.error} /></div> : rows.length === 0 ? (
-          <Empty icon={<Send />} title={q || status ? "No emails match" : "No emails yet"}>{q || status ? "Try a different search or status." : "Send your first email through the API or with the Send email button."}</Empty>
+          <Empty icon={<Send />} title={q || status || dateRange ? "No emails match" : "No emails yet"}>{q || status || dateRange ? "Try a different search, status, or date range." : "Send your first email through the API or with the Send email button."}</Empty>
         ) : (
           <>
             <div className="table-wrap"><table className="table">
-              <thead><tr><th>To</th><th>Status</th><th className="hide-sm">From</th><th className="num">Sent</th></tr></thead>
+              <thead><tr><th>To</th><th>Status</th><th className="hide-sm">Subject</th><th className="hide-sm email-from">From</th><th className="num">Sent</th></tr></thead>
               <tbody>
                 {rows.map((email) => (
                   <tr key={email.id} className="clickable" onClick={() => navigate(`/emails/${email.id}`)}>
-                    <td><div className="cell-main">{email.to.join(", ")}</div><div className="cell-sub">{email.subject}</div></td>
-                    <td><Trail event={email.lastEvent} /></td>
-                    <td className="hide-sm"><div className="cell-sub">{email.from}</div></td>
+                    <td><div className="cell-main">{email.to.join(", ")}</div><div className="cell-sub email-subject-mobile">{email.subject}</div></td>
+                    <td><Status value={email.lastEvent} compact /></td>
+                    <td className="hide-sm"><div className="cell-main" title={email.subject}>{email.subject}</div></td>
+                    <td className="hide-sm email-from"><div className="cell-sub">{email.from}</div></td>
                     <td className="when num" title={dateTime(email.createdAt)}>{timeAgo(email.createdAt)}</td>
                   </tr>
                 ))}

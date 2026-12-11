@@ -84,9 +84,9 @@ export function statusLabel(status: string): string {
   return labels[status] ?? status.charAt(0).toUpperCase() + status.slice(1).replace(/_/g, " ");
 }
 
-export function Status({ value, label }: { value: string; label?: string }) {
+export function Status({ value, label, compact }: { value: string; label?: string; compact?: boolean }) {
   const tone = STATUS_TONE[value] ?? "idle";
-  return <span className={`status ${tone === "idle" ? "" : tone}`}>{label ?? statusLabel(value)}</span>;
+  return <span className={`status ${tone === "idle" ? "" : tone}${compact ? " status-compact" : ""}`}>{label ?? statusLabel(value)}</span>;
 }
 
 /** The delivery trail: queued → sent → delivered → engaged, coloured by outcome. */

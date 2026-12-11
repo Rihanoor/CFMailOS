@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, like, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, like, lt, or, sql, type SQL } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { can, ROLES, WEBHOOK_EVENTS, type DomainRecord, type Permission, type Role } from "../../shared/types";
@@ -429,6 +429,17 @@ appApi.get("/emails", async (c) => {
   const projectId = project(c);
   const page = parsePageQuery(c.req.query(), 50);
   const filters: SQL[] = [eq(emails.projectId, projectId)];
+  const parseBound = (name: "startAt" | "endBefore") => {
+    const value = c.req.query(name);
+    if (value === undefined) return undefined;
+    if (!z.iso.datetime().safeParse(value).success) throw badRequest(`${name} must be an ISO UTC timestamp.`);
+    return new Date(value);
+  };
+  const start = parseBound("startAt");
+  const end = parseBound("endBefore");
+  if (start && end && start >= end) throw badRequest("The end date must be after the start date.");
+  if (start) filters.push(gte(emails.createdAt, start));
+  if (end) filters.push(lt(emails.createdAt, end));
   const status = c.req.query("status");
   if (status) filters.push(eq(emails.lastEvent, status));
   const q = c.req.query("q")?.trim();
