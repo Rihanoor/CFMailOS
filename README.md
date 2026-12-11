@@ -26,9 +26,15 @@ Not included: scheduled sends, templates, contacts, audiences and broadcasts.
 
 ![CFMailOS project overview with three steps to the first send](docs/screenshots/project-setup.png)
 
-[Connect a sending domain](docs/screenshots/connect-domain.png) · [Send with the Resend SDK](docs/screenshots/first-send-quickstart.png)
+[Connect a sending domain](docs/screenshots/connect-domain.png) · [Send from the dashboard](docs/screenshots/send-email.png) · [Send with the Resend SDK](docs/screenshots/first-send-quickstart.png)
 
 Screenshots are from a local instance with example data.
+
+## Guides
+
+- [Set up and deploy on Cloudflare](docs/SETUP.md)
+- [Connect a sending domain and verify your first email](docs/FIRST_EMAIL.md)
+- [Migrate a Resend integration and check compatibility](docs/MIGRATE_FROM_RESEND.md)
 
 ## Use it from an app
 
