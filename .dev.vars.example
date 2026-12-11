@@ -1,0 +1,12 @@
+# Copy to .dev.vars for local development. Never commit .dev.vars.
+# Shows sign-in links on screen instead of emailing them (honoured on localhost only).
+DEV_MODE=true
+# One-time token used to create the first owner account (and as an emergency sign-in).
+SETUP_TOKEN=local-setup-token-change-me-0123456789
+# Secret used to sign tracking links, download URLs and to encrypt stored secrets.
+APP_SECRET=local-app-secret-change-me-0123456789abcdef
+# Scoped Cloudflare API token + account id (see docs/SETUP.md for permissions).
+CLOUDFLARE_ACCOUNT_ID=
+CLOUDFLARE_API_TOKEN=
+APP_URL=http://localhost:5173
+API_URL=http://localhost:5173

@@ -1,0 +1,51 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // One Worker serves the Resend-compatible API, the dashboard, inbound email,
+  // queue consumers and the daily cleanup cron.
+  "name": "cfmailos-app",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist/client",
+    "not_found_handling": "single-page-application",
+    // The Worker decides whether a request is API traffic or the dashboard.
+    "run_worker_first": true
+  },
+  // Dashboard and API hostnames (see docs/SETUP.md).
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [],
+  "vars": {
+    // Public URL of the dashboard (used in sign-in links).
+    "APP_URL": "https://mail.example.com",
+    // Public base URL of the API (used for tracking links and attachment downloads).
+    // Point RESEND_BASE_URL in your apps at this value.
+    "API_URL": "https://api.mail.example.com",
+    // Comma-separated public HTTPS hostnames you control. Empty disables external webhooks.
+    "WEBHOOK_ALLOWED_HOSTS": "",
+    // Must match "name" above; Email Routing rules point at this Worker.
+    "WORKER_NAME": "cfmailos-app",
+    // Must match the events queue below; Cloudflare publishes delivery events into it.
+    "EVENTS_QUEUE_NAME": "cfmailos-app-events"
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "cfmailos-app", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ],
+  "r2_buckets": [{ "binding": "STORAGE", "bucket_name": "cfmailos-app-storage" }],
+  "queues": {
+    "producers": [
+      { "binding": "OUTBOUND_QUEUE", "queue": "cfmailos-app-outbound" },
+      { "binding": "WEBHOOK_QUEUE", "queue": "cfmailos-app-webhooks" }
+    ],
+    "consumers": [
+      { "queue": "cfmailos-app-outbound", "max_batch_size": 10, "max_batch_timeout": 1, "max_retries": 8, "dead_letter_queue": "cfmailos-app-dlq" },
+      { "queue": "cfmailos-app-events", "max_batch_size": 50, "max_batch_timeout": 5, "max_retries": 10, "dead_letter_queue": "cfmailos-app-dlq" },
+      { "queue": "cfmailos-app-webhooks", "max_batch_size": 10, "max_batch_timeout": 2, "max_retries": 10, "dead_letter_queue": "cfmailos-app-dlq" }
+    ]
+  },
+  "send_email": [{ "name": "EMAIL" }],
+  "triggers": { "crons": ["23 3 * * *"] },
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": true } }
+}
